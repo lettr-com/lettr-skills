@@ -21,7 +21,11 @@ them is wrong.
 |---|---|---|---|
 | **Hard** | 10, 30, 90 | The address is permanently bad. | Remove from your list. |
 | **Blocked by provider** | 50, 51, 52, 53, 54 | The **recipient is valid**; the *receiver* refused *your mail*. | ⚠️ **Do not remove the contact.** Fix the sender side: domain auth, reputation, content, attachment policy. |
-| **Soft** | 20, 21, 22, 25, 40, 70 | Temporary. Lettr retries automatically. | Leave the contact alone. |
+| **Soft** | 20, 21, 22, 40, 70 | Temporary. Lettr retries automatically. | Leave the contact alone. |
+
+Class **25** (Admin failure) sits outside all three: Lettr did not send the message at all,
+usually because the address is already on the team's suppression list. Look the address up
+on the Suppressions page before doing anything else.
 
 Per-class detail:
 
@@ -38,14 +42,9 @@ Per-class detail:
 | 20 | Soft | Generic soft bounce | Receiving server temporary issue. |
 | 21 | Soft | DNS failure | Recipient domain didn't resolve. Often transient; a *persistent* 21 usually means a typo'd domain. |
 | 22 | Soft | Mailbox full | Will likely succeed once the user clears space. |
-| 25 | Soft | Admin failure | Policy at the receiver. Read the `reason` text. |
 | 40 | Soft | Generic bounce | Temporary generic failure. |
 | 70 | Soft | Transient failure | Retry will likely succeed. |
-
-> **Unverified:** the Lettr product docs list a class `100` (Relay Denied, hard) that
-> does not appear anywhere in the implementation, and omit 53/54/90 which do. The
-> table above follows the implementation. If you hit a `100` in the wild, treat it as
-> hard and flag it — the two sources have not been reconciled.
+| 25 | Admin | Admin failure | Lettr didn't send it; the address is usually already suppressed. |
 
 For uncommon classes, read the `reason` string returned with the event — it's the receiver's verbatim response and usually tells you exactly what to fix.
 
