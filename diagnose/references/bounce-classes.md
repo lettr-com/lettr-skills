@@ -6,9 +6,9 @@ When the latest event for a transmission is a `bounce` (or `out_of_band`, `polic
 
 | Event type | Meaning |
 |---|---|
-| `bounce` | Synchronous bounce at delivery time. Hard or soft depending on `bounce_class`. |
+| `bounce` | Synchronous bounce at delivery time. Hard, blocked, soft or admin depending on `bounce_class`. A send to a suppressed address also lands here, as class 25. |
 | `out_of_band` | Delivery initially succeeded, then the receiver bounced asynchronously (e.g. mailbox unknown after the fact). Treat as a hard bounce. |
-| `policy_rejection` | Rejected before send — usually the recipient is on the suppression list or the address is malformed. The `from` domain may be unverified. |
+| `policy_rejection` | Rejected before send — usually the address is malformed or the `from` domain is unverified. |
 | `delay` | Greylisted or temporarily deferred. Lettr is retrying. Not a final failure. |
 
 ## Common bounce classes
@@ -25,7 +25,9 @@ them is wrong.
 
 Class **25** (Admin failure) sits outside all three: Lettr did not send the message at all,
 usually because the address is already on the team's suppression list. Look the address up
-on the Suppressions page before doing anything else.
+on the Suppressions page before doing anything else. If it is no longer listed, the 25 is
+old: the address has been removed since, and the next send goes through. (The delivery
+diagnosis then reports that old 25 as soft/delayed.)
 
 Per-class detail:
 
@@ -53,7 +55,8 @@ For uncommon classes, read the `reason` string returned with the event — it's 
 - **One recipient bouncing class 10/30**: bad address. Remove it.
 - **Multiple recipients bouncing class 50/51/52**: a *sender* problem, not a list problem. Check domain auth (`dns-failures.md`), reputation, and content. Removing these contacts fixes nothing and loses valid addresses.
 - **Class 22**: leave it; transient.
-- **`policy_rejection`**: the send never left Lettr. Almost always: `from` address on an unverified domain, or recipient on the suppression list. Check the team's verified domains and the `reason` field.
+- **Class 25**: Lettr didn't send it because the address is suppressed. Check the Suppressions page; remove the entry only if the user confirms the address should get mail again.
+- **`policy_rejection`**: the send never left Lettr. Almost always: `from` address on an unverified domain, or a malformed recipient address. Check the team's verified domains and the `reason` field.
 
 ## When `delivery` is the latest event but the user "didn't receive"
 
