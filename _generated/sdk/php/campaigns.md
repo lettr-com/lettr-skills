@@ -5,7 +5,7 @@
 
 > List, inspect, send, schedule, and unschedule email campaigns with engagement stats using the campaigns service in the Lettr PHP SDK.
 
-The `$lettr->campaigns()` service gives you read access to your campaigns plus lifecycle actions — send now, schedule, and unschedule. Campaigns are **created and edited in the Lettr dashboard**; the API does not expose create, update, or delete.
+The `$lettr->campaigns()` service gives you read access to your campaigns plus lifecycle actions — send now, schedule, and unschedule. The SDK doesn't create campaigns yet. To create a draft from code, call the [create a campaign](https://docs.lettr.com/api-reference/campaigns/create-a-campaign) endpoint directly, then send or schedule it with the SDK. Editing and deleting campaigns happen in the dashboard.
 
 Reads require an API key with the `campaigns:read` scope; actions (send, schedule, unschedule) require `campaigns:write`.
 

@@ -7,7 +7,25 @@
 
 Send transactional emails from your Rust applications using the official Lettr Rust SDK. The SDK provides a type-safe, async-first interface for the Lettr API with full Tokio support and zero-copy deserialization.
 
-Using Cursor? [Jump straight in using this prompt](https://cursor.com/link/prompt?text=Help%20me%20add%20a%20Lettr%20sending%20example%20for%20Rust%20using%20the%20lettr%20crate%2C%20or%20migrate%20my%20current%20Rust%20sending%20solution%20to%20Lettr%20using%20these%20docs%3A%20https%3A%2F%2Fdocs.lettr.com%2Fquickstart%2Frust%2Fquickstart)
+Add the `lettr` crate with Cargo, or browse its source on GitHub:
+
+<div className="sdk-list sdk-list--inline not-prose">
+  <SdkRow name="lettr-rust" icon="rust" href="https://github.com/lettr-com/lettr-rust" install="cargo add lettr" />
+</div>
+
+Using an AI coding agent? Give it this prompt to get started:
+
+```text wrap expandable
+Set up email sending with Lettr in this Rust project, using the official `lettr` crate.
+
+Read this guide first: https://docs.lettr.com/quickstart/rust/quickstart.md
+
+1. Check how this project sends email today. If it already uses a provider, migrate that code to Lettr. If it doesn't send email yet, add one small, working example.
+2. Install the crate with `cargo add lettr`.
+3. Read the API key from the `LETTR_API_KEY` environment variable. Never hard-code it or commit it.
+4. Send from an address on a domain that is verified in Lettr.
+5. When you're done, summarize what you changed and tell me how to send a test email.
+```
 
 ## Why Use the Rust SDK?
 

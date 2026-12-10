@@ -24,7 +24,7 @@ Mail::lettr()
     ]);
 ```
 
-The array keys correspond to merge tags in your template (e.g., `{{first_name}}`). If a required merge tag is missing from the array, the tag renders as an empty string in the sent email. See [Merge Tags & Template Language](https://docs.lettr.com/learn/templates/template-language) for the full syntax including conditionals and loops.
+The array keys correspond to merge tags in your template (e.g., `{{first_name}}`). If a required merge tag is missing from the array, the email is still sent with the tag rendered as an empty string, and the API response flags the missing tag (see [Required Merge Tags](https://docs.lettr.com/learn/templates/introduction#required-merge-tags), which also covers rejecting such sends). See [Merge Tags & Template Language](https://docs.lettr.com/learn/templates/template-language) for the full syntax including conditionals and loops.
 
 ## Type-Safe Templates
 

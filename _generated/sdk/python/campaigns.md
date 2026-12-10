@@ -5,7 +5,7 @@
 
 > List, inspect, send, schedule, and unschedule campaigns and read engagement stats with the client.campaigns resource in the Lettr Python SDK.
 
-The `client.campaigns` resource gives you read access to campaigns plus lifecycle actions — send now, schedule, and unschedule. Campaigns are **authored in the Lettr app**; the API does not expose create, update, or delete.
+The `client.campaigns` resource gives you read access to campaigns plus lifecycle actions — send now, schedule, and unschedule. The SDK doesn't create campaigns yet. To create a draft from code, call the [create a campaign](https://docs.lettr.com/api-reference/campaigns/create-a-campaign) endpoint directly, then send or schedule it with the SDK. Editing and deleting campaigns happen in the dashboard.
 
 Reads require an API key with the `campaigns:read` scope; actions require `campaigns:write`.
 
