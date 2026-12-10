@@ -140,6 +140,9 @@
           },
           "401": {
             "$ref": "#/components/responses/UnauthorizedError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailableError"
           }
         }
       }
@@ -479,7 +482,7 @@
             }
           },
           "422": {
-            "description": "Validation error",
+            "description": "Validation error. Also returned when the email provider finds that none of the to, cc and bcc addresses can receive email (the error is then on `to`), or refuses the subject, for example because it contains a line break (the error is then on `subject`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -597,6 +600,9 @@
                 }
               }
             }
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailableError"
           }
         }
       },
@@ -647,7 +653,7 @@
           {
             "name": "from",
             "in": "query",
-            "description": "Only emails sent at or after this time (ISO 8601). Defaults to 10 days ago. Sent emails are kept for about 10 days, so an earlier date is pulled forward; `from` in the response shows the window actually covered.",
+            "description": "Only emails sent at or after this time (ISO 8601). Defaults to the start of your plan's window (7 days on the Free plan, 30 days on paid plans). An earlier date is pulled forward; `from` in the response shows the window actually covered.",
             "required": false,
             "schema": {
               "type": "string",
@@ -762,6 +768,9 @@
                 }
               }
             }
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailableError"
           }
         }
       }
@@ -770,7 +779,7 @@
       "get": {
         "operationId": "listEmailEvents",
         "summary": "List Email Events",
-        "description": "Retrieve email events (deliveries, bounces, opens, clicks, etc.) for your account. Events are returned in reverse chronological order. If no `from` date is provided, defaults to the last 10 days.",
+        "description": "Retrieve email events (deliveries, bounces, opens, clicks, etc.) for your account. Events are returned in reverse chronological order. If no `from` date is provided, defaults to your plan's window (7 days on the Free plan, 30 days on paid plans).",
         "tags": [
           "Emails"
         ],
@@ -863,7 +872,7 @@
             "name": "from",
             "in": "query",
             "required": false,
-            "description": "Start of the event search range (ISO 8601, inclusive). Defaults to 10 days ago. Events are kept for about 10 days, so an earlier date is pulled forward; `from` in the response shows the window actually covered.",
+            "description": "Start of the event search range (ISO 8601, inclusive). Defaults to the start of your plan's window (7 days on the Free plan, 30 days on paid plans). An earlier date is pulled forward; `from` in the response shows the window actually covered.",
             "schema": {
               "type": "string",
               "format": "date",
@@ -1004,6 +1013,9 @@
           },
           "500": {
             "$ref": "#/components/responses/ServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailableError"
           }
         }
       }
@@ -1012,7 +1024,7 @@
       "get": {
         "operationId": "getEmailDetail",
         "summary": "Get Email Detail",
-        "description": "Retrieve all events for a specific sent email by its request ID. Returns delivery, bounce, open, click, and other events in reverse chronological order. If no `from` date is provided, defaults to the last 10 days.",
+        "description": "Retrieve all events for a specific sent email by its request ID. Returns delivery, bounce, open, click, and other events in reverse chronological order. If no `from` date is provided, defaults to your plan's window (7 days on the Free plan, 30 days on paid plans).",
         "tags": [
           "Emails"
         ],
@@ -1036,7 +1048,7 @@
             "name": "from",
             "in": "query",
             "required": false,
-            "description": "Start date for the event search range. Defaults to 10 days ago if not provided.",
+            "description": "Start date for the event search range. Defaults to the start of your plan's window (7 days on the Free plan, 30 days on paid plans) if not provided.",
             "schema": {
               "type": "string",
               "format": "date",
@@ -1161,6 +1173,9 @@
           },
           "500": {
             "$ref": "#/components/responses/ServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailableError"
           }
         }
       }
@@ -1264,6 +1279,13 @@
                     },
                     "data": {
                       "$ref": "#/components/schemas/ScheduledEmailResponse"
+                    },
+                    "warnings": {
+                      "type": "array",
+                      "description": "Non-fatal problems with the scheduled email. Omitted when there are none.",
+                      "items": {
+                        "$ref": "#/components/schemas/SendEmailWarning"
+                      }
                     }
                   }
                 },
@@ -1372,6 +1394,9 @@
                 }
               }
             }
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailableError"
           }
         }
       },
@@ -1508,6 +1533,9 @@
                 }
               }
             }
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailableError"
           }
         }
       }
@@ -1727,6 +1755,9 @@
           },
           "500": {
             "$ref": "#/components/responses/ServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailableError"
           }
         }
       },
@@ -1835,6 +1866,9 @@
           },
           "500": {
             "$ref": "#/components/responses/ServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailableError"
           }
         }
       }
@@ -1865,7 +1899,7 @@
                   "data": {
                     "domains": [
                       {
-                        "domain": "example.com",
+                        "domain": "mail.example.com",
                         "status": "approved",
                         "status_label": "Approved",
                         "can_send": true,
@@ -1873,6 +1907,16 @@
                         "dkim_status": "valid",
                         "created_at": "2024-01-15T10:30:00+00:00",
                         "updated_at": "2024-01-16T14:45:00+00:00"
+                      },
+                      {
+                        "domain": "mail.example.org",
+                        "status": "approved",
+                        "status_label": "Approved",
+                        "can_send": false,
+                        "cname_status": "invalid",
+                        "dkim_status": "invalid",
+                        "created_at": "2024-01-17T08:00:00+00:00",
+                        "updated_at": "2024-01-17T08:05:00+00:00"
                       },
                       {
                         "domain": "pending.example.com",
@@ -1906,6 +1950,9 @@
                 }
               }
             }
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailableError"
           }
         }
       },
@@ -2008,6 +2055,9 @@
                 }
               }
             }
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailableError"
           }
         }
       }
@@ -2103,6 +2153,9 @@
                 }
               }
             }
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailableError"
           }
         }
       },
@@ -2183,6 +2236,9 @@
                 }
               }
             }
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailableError"
           }
         }
       }
@@ -2261,6 +2317,9 @@
                 }
               }
             }
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailableError"
           }
         }
       },
@@ -2374,6 +2433,9 @@
                 }
               }
             }
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailableError"
           }
         }
       }
@@ -2462,6 +2524,9 @@
                 }
               }
             }
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailableError"
           }
         }
       },
@@ -2579,6 +2644,9 @@
                 }
               }
             }
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailableError"
           }
         }
       },
@@ -2674,6 +2742,9 @@
                 }
               }
             }
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailableError"
           }
         }
       }
@@ -2849,6 +2920,9 @@
                 }
               }
             }
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailableError"
           }
         }
       },
@@ -3078,6 +3152,9 @@
                 }
               }
             }
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailableError"
           }
         }
       }
@@ -3211,6 +3288,9 @@
                 }
               }
             }
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailableError"
           }
         }
       },
@@ -3329,6 +3409,9 @@
                 }
               }
             }
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailableError"
           }
         }
       },
@@ -3529,6 +3612,9 @@
                 }
               }
             }
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailableError"
           }
         }
       }
@@ -3691,6 +3777,9 @@
                 }
               }
             }
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailableError"
           }
         }
       }
@@ -3832,6 +3921,9 @@
                 }
               }
             }
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailableError"
           }
         }
       }
@@ -3938,6 +4030,9 @@
                 }
               }
             }
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailableError"
           }
         }
       }
@@ -4096,6 +4191,9 @@
                 }
               }
             }
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailableError"
           }
         }
       }
@@ -4198,6 +4296,9 @@
                 }
               }
             }
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailableError"
           }
         }
       }
@@ -4269,6 +4370,9 @@
           },
           "500": {
             "$ref": "#/components/responses/ServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailableError"
           }
         }
       },
@@ -4323,6 +4427,9 @@
           },
           "500": {
             "$ref": "#/components/responses/ServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailableError"
           }
         }
       }
@@ -4393,6 +4500,9 @@
           },
           "500": {
             "$ref": "#/components/responses/ServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailableError"
           }
         }
       }
@@ -4456,6 +4566,9 @@
           },
           "500": {
             "$ref": "#/components/responses/ServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailableError"
           }
         }
       },
@@ -4537,6 +4650,9 @@
           },
           "500": {
             "$ref": "#/components/responses/ServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailableError"
           }
         }
       },
@@ -4605,6 +4721,9 @@
           },
           "500": {
             "$ref": "#/components/responses/ServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailableError"
           }
         }
       }
@@ -4722,6 +4841,9 @@
           },
           "500": {
             "$ref": "#/components/responses/ServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailableError"
           }
         }
       },
@@ -4842,6 +4964,9 @@
                 }
               }
             }
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailableError"
           }
         }
       }
@@ -4898,6 +5023,9 @@
           },
           "500": {
             "$ref": "#/components/responses/ServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailableError"
           }
         }
       }
@@ -4954,6 +5082,9 @@
           },
           "500": {
             "$ref": "#/components/responses/ServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailableError"
           }
         }
       },
@@ -5008,6 +5139,9 @@
           },
           "500": {
             "$ref": "#/components/responses/ServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailableError"
           }
         }
       }
@@ -5064,6 +5198,9 @@
           },
           "500": {
             "$ref": "#/components/responses/ServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailableError"
           }
         }
       },
@@ -5118,6 +5255,9 @@
           },
           "500": {
             "$ref": "#/components/responses/ServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailableError"
           }
         }
       }
@@ -5180,6 +5320,9 @@
           },
           "500": {
             "$ref": "#/components/responses/ServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailableError"
           }
         }
       },
@@ -5260,6 +5403,9 @@
           },
           "500": {
             "$ref": "#/components/responses/ServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailableError"
           }
         }
       },
@@ -5313,6 +5459,9 @@
           },
           "500": {
             "$ref": "#/components/responses/ServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailableError"
           }
         }
       }
@@ -5396,6 +5545,9 @@
           },
           "500": {
             "$ref": "#/components/responses/ServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailableError"
           }
         }
       },
@@ -5460,6 +5612,9 @@
           },
           "500": {
             "$ref": "#/components/responses/ServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailableError"
           }
         }
       }
@@ -5542,6 +5697,9 @@
           },
           "500": {
             "$ref": "#/components/responses/ServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailableError"
           }
         }
       },
@@ -5605,6 +5763,9 @@
           },
           "500": {
             "$ref": "#/components/responses/ServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailableError"
           }
         }
       }
@@ -5676,6 +5837,9 @@
           },
           "500": {
             "$ref": "#/components/responses/ServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailableError"
           }
         }
       },
@@ -5730,6 +5894,9 @@
           },
           "500": {
             "$ref": "#/components/responses/ServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailableError"
           }
         }
       }
@@ -5792,6 +5959,9 @@
           },
           "500": {
             "$ref": "#/components/responses/ServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailableError"
           }
         }
       },
@@ -5872,6 +6042,9 @@
           },
           "500": {
             "$ref": "#/components/responses/ServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailableError"
           }
         }
       },
@@ -5925,6 +6098,9 @@
           },
           "500": {
             "$ref": "#/components/responses/ServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailableError"
           }
         }
       }
@@ -5996,6 +6172,9 @@
           },
           "500": {
             "$ref": "#/components/responses/ServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailableError"
           }
         }
       },
@@ -6064,6 +6243,9 @@
           },
           "500": {
             "$ref": "#/components/responses/ServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailableError"
           }
         }
       }
@@ -6126,6 +6308,9 @@
           },
           "500": {
             "$ref": "#/components/responses/ServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailableError"
           }
         }
       },
@@ -6206,6 +6391,9 @@
           },
           "500": {
             "$ref": "#/components/responses/ServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailableError"
           }
         }
       },
@@ -6259,6 +6447,9 @@
           },
           "500": {
             "$ref": "#/components/responses/ServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailableError"
           }
         }
       }
@@ -6340,6 +6531,9 @@
           },
           "500": {
             "$ref": "#/components/responses/ServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailableError"
           }
         }
       },
@@ -6394,6 +6588,9 @@
           },
           "500": {
             "$ref": "#/components/responses/ServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailableError"
           }
         }
       }
@@ -6456,6 +6653,9 @@
           },
           "500": {
             "$ref": "#/components/responses/ServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailableError"
           }
         }
       },
@@ -6536,6 +6736,9 @@
           },
           "500": {
             "$ref": "#/components/responses/ServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailableError"
           }
         }
       },
@@ -6589,6 +6792,9 @@
           },
           "500": {
             "$ref": "#/components/responses/ServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailableError"
           }
         }
       }
@@ -6679,6 +6885,125 @@
           },
           "500": {
             "$ref": "#/components/responses/ServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailableError"
+          }
+        }
+      },
+      "post": {
+        "operationId": "createCampaign",
+        "summary": "Create a campaign",
+        "description": "Creates a draft campaign. Give the content as `html_content` (optionally with the editor's `json_content`) or as a `template_id`, whose HTML is copied onto the campaign. Every list, segment, topic and template must belong to your team. The sender domain is checked when the campaign is sent, not here; language override senders are checked here and must use a verified sending domain. Send or schedule the draft with the send and schedule endpoints. Requires the `campaigns:write` scope. Not available to sandbox keys.\n\nSupply `Idempotency-Key` to retry safely after a timeout. Keys are scoped to your team and retained for 24 hours, as for `POST /emails`. Repeating the same key with the same payload returns the originally created campaign with `201` and an `Idempotency-Replayed: true` header instead of creating another draft; the same key with a different payload, or while the first request is still running, returns 409. A request that fails (for example with 422) does not use up its key. If the original campaign has since been deleted, the key creates a new one. Requests without this header always create a new draft.",
+        "tags": [
+          "Campaigns"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "A unique key for one logical campaign creation. Reuse it with the same payload when retrying. Keys are scoped to your team and retained for 24 hours.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255,
+              "pattern": "^[A-Za-z0-9._-]{1,255}$"
+            },
+            "example": "october-newsletter-draft"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StoreCampaignRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Campaign created successfully. A replay of an earlier request with the same `Idempotency-Key` returns the campaign that request created.",
+            "headers": {
+              "Idempotency-Replayed": {
+                "description": "Present with value true when the campaign was created by an earlier request with the same Idempotency-Key.",
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "true"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateCampaignResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedError"
+          },
+          "403": {
+            "$ref": "#/components/responses/CampaignSenderForbiddenError"
+          },
+          "409": {
+            "description": "Idempotency conflict: the key was used with a different payload, or the request that first used it is still creating the campaign.",
+            "headers": {
+              "Retry-After": {
+                "description": "Present for idempotency_in_progress. Retry with the same key after this many seconds.",
+                "schema": {
+                  "type": "integer",
+                  "example": 1
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "conflict": {
+                    "value": {
+                      "message": "This Idempotency-Key was already used with a different request payload.",
+                      "error_code": "idempotency_key_conflict"
+                    }
+                  },
+                  "in_progress": {
+                    "value": {
+                      "message": "A request with this Idempotency-Key is still processing. Retry with the same key.",
+                      "error_code": "idempotency_in_progress"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error. Also returned when a list, segment, topic or template is not in your team, when both `html_content` and `template_id` are given, when a language override sender uses an unverified domain, or when `Idempotency-Key` is malformed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailableError"
           }
         }
       }
@@ -6742,6 +7067,121 @@
           },
           "500": {
             "$ref": "#/components/responses/ServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailableError"
+          }
+        }
+      },
+      "patch": {
+        "operationId": "updateCampaign",
+        "summary": "Update a draft campaign",
+        "description": "Changes some fields of a draft campaign. Send only the fields to change: a field that is left out keeps its value, and a field sent as `null` is cleared (`name` cannot be cleared). At least one of the listed fields is required. The rules are those of `POST /campaigns`, applied to the fields sent, except that the editor's `json_content` is not accepted. Every list, segment, topic and template must belong to your team. Language override senders must use a verified sending domain; the main sender domain is checked when the campaign is sent.\n\nContent: `html_content` replaces the content with your own HTML and unlinks any linked template; a campaign that has language overrides needs its template, so clear `language_overrides` in the same request. `template_id` links a template and copies its HTML onto the campaign. `template_id: null` unlinks the template and keeps the HTML it copied.\n\nOnly a campaign in `draft` status can be updated. Any other status is refused with `campaign_not_editable`; return a scheduled campaign to draft with the unschedule endpoint first. The campaign's status, delivery time and origin cannot be changed here.\n\nRequires the `campaigns:write` scope. Not available to sandbox keys. A key restricted to certain sender domains gets `403` when any sender of the resulting campaign is outside them, including a sender the campaign already had. This endpoint is in preview and answers `404` for teams it is not enabled for.",
+        "tags": [
+          "Campaigns"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "campaignId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Campaign ID",
+            "example": "0193e6a8-1f3a-7c2a-b9e2-1aa1d2e5d3f0"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateCampaignRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Campaign updated successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShowCampaignResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedError"
+          },
+          "403": {
+            "$ref": "#/components/responses/CampaignSenderForbiddenError"
+          },
+          "404": {
+            "description": "The campaign does not exist in your team, or the endpoint is not enabled for your team.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "message": "Campaign not found.",
+                  "error_code": "not_found"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation failed (`validation_error`), or the campaign is not a draft (`campaign_not_editable`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ValidationErrorResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    }
+                  ]
+                },
+                "examples": {
+                  "validation_error": {
+                    "summary": "A field is invalid",
+                    "value": {
+                      "message": "Validation failed.",
+                      "error_code": "validation_error",
+                      "errors": {
+                        "html_content": [
+                          "Send either html_content or template_id, not both."
+                        ]
+                      }
+                    }
+                  },
+                  "not_editable": {
+                    "summary": "Campaign is not a draft",
+                    "value": {
+                      "message": "Only a draft campaign can be updated. This campaign is scheduled. Return it to draft first with POST /api/campaigns/0193e6a8-1f3a-7c2a-b9e2-1aa1d2e5d3f0/unschedule.",
+                      "error_code": "campaign_not_editable"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailableError"
           }
         }
       }
@@ -6884,6 +7324,9 @@
           },
           "500": {
             "$ref": "#/components/responses/ServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailableError"
           }
         }
       }
@@ -6929,7 +7372,7 @@
             "$ref": "#/components/responses/UnauthorizedError"
           },
           "403": {
-            "$ref": "#/components/responses/ForbiddenError"
+            "$ref": "#/components/responses/CampaignSenderForbiddenError"
           },
           "404": {
             "description": "Resource not found",
@@ -6946,7 +7389,7 @@
             }
           },
           "422": {
-            "description": "Precondition failed. `campaign_not_sendable` when the campaign is not a draft or is missing a subject, sender, or content; `campaign_has_pending_schedule` when the campaign already has a future scheduled delivery time (unschedule it first to send now — this also clears a time staged on a draft — or use the schedule endpoint to confirm it).",
+            "description": "Precondition failed. `campaign_not_sendable` when the campaign is not a draft, is missing a subject, sender, or content, or the team has more contacts than its marketing plan allows; `campaign_has_pending_schedule` when the campaign already has a future scheduled delivery time (unschedule it first to send now — this also clears a time staged on a draft — or use the schedule endpoint to confirm it).",
             "content": {
               "application/json": {
                 "schema": {
@@ -6966,6 +7409,13 @@
                       "message": "This campaign is staged to send at 2026-06-01T09:00:00+00:00. Unschedule it first to send immediately, or use the schedule endpoint to confirm the delivery time.",
                       "error_code": "campaign_has_pending_schedule"
                     }
+                  },
+                  "contact_limit_exceeded": {
+                    "summary": "Team is over its marketing plan's contact limit",
+                    "value": {
+                      "message": "This team has 501 contacts but its marketing plan allows 500. Upgrade the marketing plan to send campaigns.",
+                      "error_code": "campaign_not_sendable"
+                    }
                   }
                 }
               }
@@ -6973,6 +7423,9 @@
           },
           "500": {
             "$ref": "#/components/responses/ServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailableError"
           }
         }
       }
@@ -7028,7 +7481,7 @@
             "$ref": "#/components/responses/UnauthorizedError"
           },
           "403": {
-            "$ref": "#/components/responses/ForbiddenError"
+            "$ref": "#/components/responses/CampaignSenderForbiddenError"
           },
           "404": {
             "description": "Resource not found",
@@ -7045,7 +7498,7 @@
             }
           },
           "422": {
-            "description": "Validation error (invalid or missing `scheduled_at`), or `campaign_not_sendable` when the campaign is not a draft or scheduled campaign, or is missing a subject, sender, or content.",
+            "description": "Validation error (invalid or missing `scheduled_at`), or `campaign_not_sendable` when the campaign is not a draft or scheduled campaign, is missing a subject, sender, or content, or the team has more contacts than its marketing plan allows.",
             "content": {
               "application/json": {
                 "schema": {
@@ -7084,6 +7537,9 @@
           },
           "500": {
             "$ref": "#/components/responses/ServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailableError"
           }
         }
       }
@@ -7161,6 +7617,9 @@
           },
           "500": {
             "$ref": "#/components/responses/ServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailableError"
           }
         }
       }
@@ -7199,6 +7658,29 @@
           }
         }
       },
+      "ServiceUnavailableError": {
+        "description": "Service unavailable - the API key could not be verified, so the request was not processed. This does not mean the key is invalid; retry after the delay given in the Retry-After header.",
+        "headers": {
+          "Retry-After": {
+            "description": "Seconds to wait before retrying.",
+            "schema": {
+              "type": "integer",
+              "example": 5
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            },
+            "example": {
+              "message": "Unable to verify your API key right now. Please retry shortly.",
+              "error_code": "auth_unavailable"
+            }
+          }
+        }
+      },
       "ForbiddenError": {
         "description": "Forbidden - API key does not have the required scope",
         "content": {
@@ -7209,6 +7691,32 @@
             "example": {
               "message": "Your API key does not have the required permissions for this action.",
               "error_code": "insufficient_scope"
+            }
+          }
+        }
+      },
+      "CampaignSenderForbiddenError": {
+        "description": "Forbidden - the API key lacks the required scope, or a campaign sender (`from_email`, or a language override's `from_email` / `from_email_domain`) uses a domain outside the key's allowed sender domains",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            },
+            "examples": {
+              "insufficient_scope": {
+                "summary": "Missing scope",
+                "value": {
+                  "message": "Your API key does not have the required permissions for this action.",
+                  "error_code": "insufficient_scope"
+                }
+              },
+              "domain_not_allowed": {
+                "summary": "Sender domain not allowed for this API key",
+                "value": {
+                  "message": "The sender domain is not allowed for this API key.",
+                  "error_code": "domain_not_allowed"
+                }
+              }
             }
           }
         }
@@ -7250,7 +7758,7 @@
           "from": {
             "type": "string",
             "format": "email",
-            "maxLength": 255,
+            "maxLength": 254,
             "description": "Sender email address",
             "example": "sender@example.com"
           },
@@ -7280,7 +7788,7 @@
             "items": {
               "type": "string",
               "format": "email",
-              "maxLength": 255
+              "maxLength": 254
             },
             "example": [
               "recipient@example.com"
@@ -7292,7 +7800,7 @@
             "items": {
               "type": "string",
               "format": "email",
-              "maxLength": 255
+              "maxLength": 254
             },
             "example": [
               "cc@example.com"
@@ -7304,7 +7812,7 @@
             "items": {
               "type": "string",
               "format": "email",
-              "maxLength": 255
+              "maxLength": 254
             },
             "example": [
               "bcc@example.com"
@@ -7316,7 +7824,7 @@
               "null"
             ],
             "format": "email",
-            "maxLength": 255,
+            "maxLength": 254,
             "description": "Reply-To email address",
             "example": "reply@example.com"
           },
@@ -7378,6 +7886,12 @@
             "description": "Specific template version to use. If not provided, the active version will be used.",
             "example": 1
           },
+          "enforce_required_merge_tags": {
+            "type": "boolean",
+            "default": false,
+            "description": "Only applies with template_slug. When true, the request is rejected with a 422 validation error if a merge tag the template marks as required is missing from substitution_data, null or a blank string (a key given in metadata counts as provided; fields used only inside {{each}} loops are not checked); each missing tag is listed under errors as substitution_data.<tag>. When false (the default), the email is sent and the missing tags are listed in the response's warnings.",
+            "example": true
+          },
           "tag": {
             "type": "string",
             "maxLength": 64,
@@ -7397,7 +7911,7 @@
           },
           "headers": {
             "type": "object",
-            "description": "Custom email headers. Up to 10 headers allowed. Standard envelope headers (From, To, Subject, etc.), SparkPost internal headers (X-MSYS-API), and List-Unsubscribe and List-Unsubscribe-Post headers are managed by the system and cannot be set manually.",
+            "description": "Custom email headers. Up to 10 headers allowed. Standard envelope headers (From, To, Subject, etc.), SparkPost internal headers (X-MSYS-API), and List-Unsubscribe and List-Unsubscribe-Post headers are managed by the system and cannot be set manually. Sends with options.transactional set to false get one-click List-Unsubscribe and List-Unsubscribe-Post headers automatically; transactional sends get neither.",
             "maxProperties": 10,
             "additionalProperties": {
               "type": "string",
@@ -7410,13 +7924,29 @@
           },
           "substitution_data": {
             "type": "object",
-            "description": "Variables for template substitution in email content",
-            "additionalProperties": {
-              "type": "string"
-            },
+            "description": "Variables for template substitution in email content. A value can be a string, number, boolean or null, an object (read as `{{user.name}}`) or an array (looped with `{{each items}} ... {{end}}`). Objects and arrays can nest up to 8 levels.",
+            "additionalProperties": true,
             "example": {
               "first_name": "John",
-              "company": "Acme Inc"
+              "is_premium": true,
+              "user": {
+                "name": "John",
+                "plan": "pro"
+              },
+              "items": [
+                {
+                  "name": "Widget",
+                  "price": 9.99
+                },
+                {
+                  "name": "Gadget",
+                  "price": 19.5
+                }
+              ],
+              "tags": [
+                "new",
+                "sale"
+              ]
             }
           },
           "options": {
@@ -7518,10 +8048,49 @@
               "rejected": {
                 "type": "integer",
                 "minimum": 0,
-                "description": "Number of recipients rejected",
+                "description": "Number of recipients rejected. A recipient on your suppression list is counted in `accepted`, and a `message.bounce` event with bounce class `25` reports later that it was not delivered.",
                 "example": 0
               }
             }
+          },
+          "warnings": {
+            "type": "array",
+            "description": "Non-fatal problems with the accepted email. Omitted when there are none.",
+            "items": {
+              "$ref": "#/components/schemas/SendEmailWarning"
+            }
+          }
+        }
+      },
+      "SendEmailWarning": {
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "missing_required_merge_tags"
+            ],
+            "description": "Machine-readable warning type. missing_required_merge_tags: the template marks these merge tags as required, but substitution_data did not provide them, so they render empty.",
+            "example": "missing_required_merge_tags"
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable explanation",
+            "example": "The template marks these merge tags as required, but they are missing from substitution_data, so they render empty. Send enforce_required_merge_tags: true to reject such sends instead."
+          },
+          "merge_tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The missing merge tag keys (missing_required_merge_tags only)",
+            "example": [
+              "reset_password_url"
+            ]
           }
         }
       },
@@ -7598,7 +8167,7 @@
       },
       "ErrorCode": {
         "type": "string",
-        "description": "Error codes returned by the API.\n\n| Code | HTTP Status | Description |\n|------|-------------|-------------|\n| `validation_error` | 422 | Request validation failed. Check the `errors` object for field-specific messages. |\n| `invalid_domain` | 400 | The sender domain could not be determined from the email address. |\n| `unconfigured_domain` | 400 | The sender domain is not configured or approved for sending. |\n| `send_error` | 400, 500 | General error during email send preparation or domain registration. |\n| `retrieval_error` | 400, 500 | Failed to retrieve resources (e.g., sandbox key without associated user, upstream error). |\n| `transmission_failed` | 502 | Email transmission to the upstream provider failed. |\n| `resource_already_exists` | 409 | The resource (e.g., domain) already exists. |\n| `not_found` | 404 | The specified resource was not found. |\n| `template_not_found` | 404 | The specified template, project, or template version was not found. |\n| `insufficient_scope` | 403 | The API key does not have the required scope for this endpoint. |\n| `schedule_cancellation_failed` | 409, 500 | The scheduled email can no longer be cancelled (already sent, already cancelled, or being injected right now), or the cancellation itself failed. |\n| `quota_exceeded` | 429 | Monthly sending quota exceeded. Upgrade your plan to continue sending. |\n| `daily_quota_exceeded` | 429 | Daily sending quota exceeded. Try again tomorrow. |\n| `campaign_not_sendable` | 422 | The campaign cannot be sent in its current state (not a draft, or missing subject/sender/content). |\n| `campaign_not_scheduled` | 422 | The campaign is not scheduled, so it cannot be unscheduled. |",
+        "description": "Error codes returned by the API.\n\n| Code | HTTP Status | Description |\n|------|-------------|-------------|\n| `validation_error` | 422 | Request validation failed. Check the `errors` object for field-specific messages. |\n| `invalid_domain` | 400 | The sender domain could not be determined from the email address. |\n| `unconfigured_domain` | 400 | The sender domain is not configured or approved for sending. |\n| `send_error` | 400, 500 | General error during email send preparation or domain registration. |\n| `retrieval_error` | 400, 500 | Failed to retrieve resources (e.g., sandbox key without associated user, upstream error). |\n| `internal_error` | 500 | An unexpected error on our side. The `message` names what failed; retry later. |\n| `transmission_failed` | 502 | Email transmission to the upstream provider failed. |\n| `resource_already_exists` | 409 | The resource (e.g., domain) already exists. |\n| `not_found` | 404 | The specified resource was not found. |\n| `template_not_found` | 404 | The specified template, project, or template version was not found. |\n| `insufficient_scope` | 403 | The API key does not have the required scope for this endpoint. |\n| `domain_not_allowed` | 403 | The sender domain is not in the API key's allowed sender domains. |\n| `schedule_cancellation_failed` | 409, 500 | The scheduled email can no longer be cancelled (already sent, already cancelled, or being injected right now), or the cancellation itself failed. |\n| `quota_exceeded` | 429 | Monthly sending quota exceeded. Upgrade your plan to continue sending. |\n| `daily_quota_exceeded` | 429 | Daily sending quota exceeded. Try again tomorrow. |\n| `campaign_not_sendable` | 422 | The campaign cannot be sent in its current state (not a draft, or missing subject/sender/content). |\n| `campaign_not_scheduled` | 422 | The campaign is not scheduled, so it cannot be unscheduled. |",
         "enum": [
           "validation_error",
           "idempotency_key_conflict",
@@ -7607,16 +8176,19 @@
           "unconfigured_domain",
           "send_error",
           "retrieval_error",
+          "internal_error",
           "transmission_failed",
           "resource_already_exists",
           "not_found",
           "template_not_found",
           "insufficient_scope",
+          "domain_not_allowed",
           "schedule_cancellation_failed",
           "quota_exceeded",
           "daily_quota_exceeded",
           "campaign_not_sendable",
-          "campaign_not_scheduled"
+          "campaign_not_scheduled",
+          "campaign_not_editable"
         ],
         "example": "invalid_domain"
       },
@@ -7774,7 +8346,7 @@
           },
           "can_send": {
             "type": "boolean",
-            "description": "Whether the domain can be used for sending emails",
+            "description": "Whether every send path (transactional emails, campaigns, sender overrides) accepts this domain right now. True only when the domain is approved (`status` is `approved`) AND its DNS is verified: DKIM and DMARC are `valid`, plus SPF for a primary domain (e.g. `example.com`) or CNAME for a subdomain (e.g. `mail.example.com`). An approved domain whose DNS records are not verified yet returns `false`.",
             "example": true
           },
           "cname_status": {
@@ -7865,7 +8437,7 @@
           },
           "can_send": {
             "type": "boolean",
-            "description": "Whether the domain can be used for sending emails",
+            "description": "Whether every send path (transactional emails, campaigns, sender overrides) accepts this domain right now. True only when the domain is approved (`status` is `approved`) AND its DNS is verified: DKIM and DMARC are `valid`, plus SPF for a primary domain (e.g. `example.com`) or CNAME for a subdomain (e.g. `mail.example.com`). An approved domain whose DNS records are not verified yet returns `false`.",
             "example": true
           },
           "cname_status": {
@@ -9361,7 +9933,7 @@
           },
           "required": {
             "type": "boolean",
-            "description": "Whether this merge tag is required when sending emails",
+            "description": "Whether the template marks this merge tag as required. A send that leaves it out gets a missing_required_merge_tags warning, or a 422 with enforce_required_merge_tags: true. New tags start optional unless they look like the email's action link or code (e.g. reset_password_url).",
             "example": true
           },
           "type": {
@@ -9621,7 +10193,7 @@
           "rejected": {
             "type": "integer",
             "minimum": 0,
-            "description": "Number of recipients rejected. `0` before injection.",
+            "description": "Number of recipients rejected. `0` before injection. A recipient on your suppression list is counted in `accepted`, and a `message.bounce` event with bounce class `25` reports later that it was not delivered.",
             "example": 0
           },
           "tag": {
@@ -10455,7 +11027,7 @@
         ]
       },
       "BounceEvent": {
-        "description": "Fired when a message is permanently rejected by the recipient's mail server.",
+        "description": "Fired when a message is rejected by the recipient's mail server, or not sent because the address is on your suppression list (bounce class `25`).",
         "allOf": [
           {
             "$ref": "#/components/schemas/CommonEventProperties"
@@ -10684,7 +11256,7 @@
         ]
       },
       "PolicyRejectionEvent": {
-        "description": "Fired when a message is rejected due to policy (e.g. suppression list, rate limiting).",
+        "description": "Fired when a message is rejected due to policy (e.g. rate limiting). A send to an address on your suppression list is not a policy rejection: it fires a `message.bounce` event with bounce class `25`.",
         "allOf": [
           {
             "$ref": "#/components/schemas/CommonEventProperties"
@@ -11843,7 +12415,7 @@
           "from": {
             "type": "string",
             "format": "email",
-            "maxLength": 255,
+            "maxLength": 254,
             "example": "no-reply@example.com"
           },
           "from_name": {
@@ -11882,7 +12454,7 @@
           "email": {
             "type": "string",
             "format": "email",
-            "maxLength": 255,
+            "maxLength": 254,
             "example": "jane@example.com"
           },
           "list_id": {
@@ -11923,7 +12495,7 @@
             "items": {
               "type": "string",
               "format": "email",
-              "maxLength": 255
+              "maxLength": 254
             },
             "example": [
               "jane@example.com",
@@ -12070,7 +12642,7 @@
           "email": {
             "type": "string",
             "format": "email",
-            "maxLength": 255,
+            "maxLength": 254,
             "description": "New email address (must remain unique within the team)"
           },
           "status": {
@@ -12928,6 +13500,49 @@
           },
           "stats": {
             "$ref": "#/components/schemas/CampaignStats"
+          },
+          "audience_config": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "description": "Who receives the campaign, or null when no audience has been set. With no lists or segments, every subscribed contact (of the topic, when set) receives it.",
+            "required": [
+              "all_contacts",
+              "list_ids",
+              "segment_ids",
+              "topic_id"
+            ],
+            "properties": {
+              "all_contacts": {
+                "type": "boolean"
+              },
+              "list_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "segment_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "topic_id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          },
+          "template_id": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Template the campaign content was copied from, or null when the content was given directly"
           }
         }
       },
@@ -12980,6 +13595,14 @@
                     }
                   }
                 }
+              },
+              "json_content": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "additionalProperties": true,
+                "description": "Editor JSON stored next to the HTML content, or null when the campaign has none"
               }
             }
           }
@@ -13179,6 +13802,264 @@
           }
         }
       },
+      "StoreCampaignRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 255,
+            "description": "Campaign name. Required unless `subject` is given, in which case the subject is used.",
+            "example": "October newsletter"
+          },
+          "subject": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 998,
+            "example": "News for October"
+          },
+          "from_email": {
+            "type": "string",
+            "format": "email",
+            "nullable": true,
+            "maxLength": 254,
+            "example": "news@example.com"
+          },
+          "from_name": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 255,
+            "example": "Example"
+          },
+          "reply_to": {
+            "type": "string",
+            "format": "email",
+            "nullable": true,
+            "maxLength": 254
+          },
+          "html_content": {
+            "type": "string",
+            "nullable": true,
+            "description": "Email HTML. Merge tags such as `{{first_name}}` are filled from contact properties. Cannot be combined with `template_id`; required when `json_content` is given.",
+            "example": "<p>Hello {{first_name}}</p>"
+          },
+          "json_content": {
+            "type": "object",
+            "nullable": true,
+            "additionalProperties": true,
+            "description": "Editor JSON stored next to `html_content` so the campaign can be opened in the editor."
+          },
+          "template_id": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Template from one of your projects. Its HTML is copied onto the campaign. Cannot be combined with `html_content`."
+          },
+          "audience_config": {
+            "type": "object",
+            "nullable": true,
+            "description": "Who receives the campaign. Lists and segments are combined (a contact in any of them receives it); `topic_id` further limits recipients to contacts subscribed to that topic. With no lists or segments, every subscribed contact receives it.",
+            "additionalProperties": false,
+            "properties": {
+              "all_contacts": {
+                "type": "boolean",
+                "nullable": true
+              },
+              "list_ids": {
+                "type": "array",
+                "nullable": true,
+                "items": {
+                  "type": "string"
+                }
+              },
+              "segment_ids": {
+                "type": "array",
+                "nullable": true,
+                "items": {
+                  "type": "string"
+                }
+              },
+              "topic_id": {
+                "type": "string",
+                "nullable": true
+              }
+            }
+          },
+          "language_overrides": {
+            "type": "object",
+            "nullable": true,
+            "description": "Per-language sender and subject overrides, keyed by language code.",
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "subject": {
+                  "type": "string",
+                  "nullable": true,
+                  "maxLength": 998
+                },
+                "from_email": {
+                  "type": "string",
+                  "format": "email",
+                  "nullable": true,
+                  "maxLength": 254
+                },
+                "from_email_domain": {
+                  "type": "string",
+                  "nullable": true,
+                  "maxLength": 253,
+                  "description": "Verified sending domain to send this language from, keeping the local part of `from_email`."
+                },
+                "from_name": {
+                  "type": "string",
+                  "nullable": true,
+                  "maxLength": 255
+                },
+                "reply_to": {
+                  "type": "string",
+                  "format": "email",
+                  "nullable": true,
+                  "maxLength": 254
+                }
+              }
+            }
+          }
+        }
+      },
+      "UpdateCampaignRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 255,
+            "description": "Campaign name. Cannot be empty when sent.",
+            "example": "October newsletter",
+            "minLength": 1
+          },
+          "subject": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 998,
+            "example": "News for October"
+          },
+          "from_email": {
+            "type": "string",
+            "format": "email",
+            "nullable": true,
+            "maxLength": 254,
+            "example": "news@example.com"
+          },
+          "from_name": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 255,
+            "example": "Example"
+          },
+          "reply_to": {
+            "type": "string",
+            "format": "email",
+            "nullable": true,
+            "maxLength": 254
+          },
+          "html_content": {
+            "type": "string",
+            "nullable": true,
+            "description": "The full HTML of the email, replacing the current content. Any linked template is unlinked and the editor JSON stored with the campaign is cleared, since neither describes the content any more. Cannot be combined with a `template_id`.",
+            "example": "<p>Hello {{first_name}}</p>"
+          },
+          "template_id": {
+            "type": "integer",
+            "nullable": true,
+            "description": "A template of your team to use as the content. Its HTML is copied onto the campaign, replacing the current content. Send `null` to unlink the current template and keep the HTML. Cannot be combined with `html_content`."
+          },
+          "audience_config": {
+            "type": "object",
+            "nullable": true,
+            "description": "Who receives the campaign. Lists and segments are combined (a contact in any of them receives it); `topic_id` further limits recipients to contacts subscribed to that topic. With no lists or segments, every subscribed contact receives it. Replaces the current audience as a whole.",
+            "additionalProperties": false,
+            "properties": {
+              "all_contacts": {
+                "type": "boolean",
+                "nullable": true
+              },
+              "list_ids": {
+                "type": "array",
+                "nullable": true,
+                "items": {
+                  "type": "string"
+                }
+              },
+              "segment_ids": {
+                "type": "array",
+                "nullable": true,
+                "items": {
+                  "type": "string"
+                }
+              },
+              "topic_id": {
+                "type": "string",
+                "nullable": true
+              }
+            }
+          },
+          "language_overrides": {
+            "type": "object",
+            "nullable": true,
+            "description": "Per-language sender and subject overrides, keyed by language code.",
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "subject": {
+                  "type": "string",
+                  "nullable": true,
+                  "maxLength": 998
+                },
+                "from_email": {
+                  "type": "string",
+                  "format": "email",
+                  "nullable": true,
+                  "maxLength": 254
+                },
+                "from_email_domain": {
+                  "type": "string",
+                  "nullable": true,
+                  "maxLength": 253,
+                  "description": "Verified sending domain to send this language from, keeping the local part of `from_email`."
+                },
+                "from_name": {
+                  "type": "string",
+                  "nullable": true,
+                  "maxLength": 255
+                },
+                "reply_to": {
+                  "type": "string",
+                  "format": "email",
+                  "nullable": true,
+                  "maxLength": 254
+                }
+              }
+            }
+          }
+        },
+        "description": "Any subset of a draft campaign's fields. A field that is left out keeps its value; a field sent as `null` is cleared. At least one field is required.",
+        "minProperties": 1,
+        "example": {
+          "subject": "A shorter subject"
+        }
+      },
+      "CreateCampaignResponse": {
+        "type": "object",
+        "required": [
+          "message",
+          "data"
+        ],
+        "properties": {
+          "message": {
+            "type": "string",
+            "example": "Campaign created successfully."
+          },
+          "data": {
+            "$ref": "#/components/schemas/CampaignDetail"
+          }
+        }
+      },
       "ScheduleCampaignRequest": {
         "type": "object",
         "required": [
@@ -13225,7 +14106,7 @@
           "email": {
             "type": "string",
             "format": "email",
-            "maxLength": 255,
+            "maxLength": 254,
             "example": "jane@example.com"
           },
           "properties": {

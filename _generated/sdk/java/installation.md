@@ -9,7 +9,25 @@ Send transactional emails from your Java applications using the official Lettr J
 
 The `lettr-java` package gives you an idiomatic Java client that works with any Java application — Spring Boot, Jakarta EE, Android, or standalone applications. It follows Java conventions and integrates seamlessly with your existing codebase.
 
-Using Cursor? [Jump straight in using this prompt](https://cursor.com/link/prompt?text=Help%20me%20add%20a%20Lettr%20sending%20example%20for%20Java%20using%20com.lettr%3Alettr-java%2C%20or%20migrate%20my%20current%20Java%20sending%20solution%20to%20Lettr%20using%20these%20docs%3A%20https%3A%2F%2Fdocs.lettr.com%2Fquickstart%2Fjava%2Fquickstart)
+Add it from Maven Central, or browse its source on GitHub:
+
+<div className="sdk-list sdk-list--inline not-prose">
+  <SdkRow name="lettr-java" icon="java" href="https://github.com/lettr-com/lettr-java" install="implementation 'com.lettr:lettr-java:1.7.0'" />
+</div>
+
+Using an AI coding agent? Give it this prompt to get started:
+
+```text wrap expandable
+Set up email sending with Lettr in this Java project, using the official `com.lettr:lettr-java` SDK.
+
+Read this guide first: https://docs.lettr.com/quickstart/java/quickstart.md
+
+1. Check how this project sends email today. If it already uses a provider, migrate that code to Lettr. If it doesn't send email yet, add one small, working example.
+2. Add the `com.lettr:lettr-java` dependency with this project's build tool (Gradle or Maven), using the version shown in the guide.
+3. Read the API key from the `LETTR_API_KEY` environment variable. Never hard-code it or commit it.
+4. Send from an address on a domain that is verified in Lettr.
+5. When you're done, summarize what you changed and tell me how to send a test email.
+```
 
 ## Why Use the Java SDK?
 
